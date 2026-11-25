@@ -2,7 +2,59 @@
 
 Este é o guia para entender o sistema, executar comandos e validar cada entrega. A apresentação pública fica no [README.md](README.md).
 
-## Situação desta rodada — 12/11/2026
+## Foco da entrega — 24/11/2026
+
+Fechar e validar a versão administrativa atual. Área do aluno e novas automações ficam para uma etapa posterior, com diretrizes de arquitetura e pendências registradas no [registro de 24/11](docs/REGISTRO_DIARIO/2026-11-24.md).
+
+A prévia local foi iniciada em http://localhost:5175 e recebeu validação parcial do usuário. Foram retiradas as atualizações automáticas que interrompiam o painel; 27 testes JavaScript e build passaram. A regressão completa do backend, integração e navegador continuam pendentes; os resultados de 23/11 abaixo permanecem como referência.
+
+## Revisão de prontidão — 23/11/2026
+
+Escopo: revisão, testes e documentação, sem correções no código funcional ou atualização do banco principal. O sistema tem funcionalidades para teste local, mas ainda precisa da validação completa da versão atual. A consulta `docker compose ls` não mostrou ambientes da academia em execução.
+
+| Verificação executada | Resultado nesta revisão |
+| --- | --- |
+| Frontend: `npm.cmd test` | PASSOU: 27 testes |
+| Frontend: `npm.cmd run build` | PASSOU; foi necessário repetir fora da restrição de leitura do ambiente de execução |
+| Backend: `pytest -m 'not integration' -q` | 290 passaram, 3 falharam, 2 não selecionados |
+| Reexecução dos casos de CORS com origem de teste explícita | PASSOU: 4 casos, incluindo a rejeição de origem não autorizada |
+| Backend: `ruff check app tests` | PASSOU |
+| Backend: `ruff format --check app tests` | PASSOU: 125 arquivos já formatados |
+| Navegador, Redis/worker reais e integração | NÃO EXECUTADOS nesta revisão |
+| Migrações do banco principal | NÃO VERIFICADAS nem aplicadas nesta revisão |
+
+As três falhas iniciais foram `test_cors_allows_login_and_bearer_header`, `test_unhandled_error_is_sanitized_and_has_cors` e o caso permitido de `test_cors_preflight_is_restricted`. A configuração carrega `../.env`, cuja origem é a porta 5174; os testes esperam 5173. A reexecução abaixo confirmou essa dependência da configuração local. Não houve alteração do `.env` nem flexibilização permanente do CORS. Não somar a reexecução aos totais como testes distintos; a suíte completa não foi reexecutada com a variável explícita.
+
+Comandos usados a partir da raiz, no PowerShell:
+
+```powershell
+Set-Location frontend
+npm.cmd test
+npm.cmd run build
+Set-Location ../backend
+..\.venv\Scripts\python.exe -m pytest -m 'not integration' -q
+..\.venv\Scripts\python.exe -m ruff check app tests
+..\.venv\Scripts\python.exe -m ruff format --check app tests
+```
+
+Para reproduzir somente o diagnóstico de CORS, em um PowerShell temporário, dentro de `backend`:
+
+```powershell
+$env:CORS_ORIGINS='["http://localhost:5173","http://127.0.0.1:5173"]'
+..\.venv\Scripts\python.exe -m pytest tests/test_auth.py::test_cors_allows_login_and_bearer_header tests/test_health.py::test_unhandled_error_is_sanitized_and_has_cors tests/test_health.py::test_cors_preflight_is_restricted -q
+```
+
+Feche esse terminal após o diagnóstico para descartar a variável temporária. Nesta máquina, `backend/.venv` não tem `pytest`; foi utilizado o ambiente `.venv` da raiz. `npm.cmd` evita o bloqueio do `npm.ps1` pela política de execução, sem alterar essa política. Permanece um aviso de depreciação do Starlette/TestClient relacionado ao `httpx`.
+
+Pendências antes de considerar a versão totalmente validada:
+
+1. Tornar a configuração da suíte independente do `.env` local e repetir a regressão completa.
+2. Executar navegador e integração em ambiente descartável, incluindo aulas experimentais e as automações reais de teste.
+3. Validar manualmente os fluxos e conferir a revisão do banco do ambiente escolhido antes de uma implantação. Pix e mensagens continuam simulados; uso em produção exige preparação própria.
+
+Os registros de 12/11 abaixo são históricos e não substituem essa validação da versão atual.
+
+## Situação da rodada anterior — 12/11/2026
 
 | Parte | Entrega | Verificação registrada |
 | --- | --- | --- |
@@ -232,7 +284,7 @@ Não execute `upgrade head` ou `up --build` no projeto principal durante uma sim
 
 ## Usar o ambiente principal depois de uma implantação autorizada
 
-Interface: **http://localhost:5174**. Contratos da API: **http://localhost:8002/docs**.
+Interface: **http://localhost:5175**. Contratos da API: **http://localhost:8002/docs**.
 
 Se ainda não houver administrador, crie pelo terminal interativo, com seus dados:
 

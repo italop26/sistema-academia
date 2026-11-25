@@ -35,8 +35,7 @@ export default function FollowupsPanel({ session, userId }) {
     setOperation(null); setHistory(null); setNotice(''); setRows([]);
     const reload = () => { if (!pending.current) refresh(controller.signal).catch(failure => { if (!controller.signal.aborted) setError(failure.message); }); };
     reload();
-    const timer = setInterval(reload, 5000);
-    return () => { controller.abort(); clearInterval(timer); };
+    return () => { controller.abort(); };
   }, [session, filter, offset]);
 
   async function act(work, message) {

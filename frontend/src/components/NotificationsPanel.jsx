@@ -40,8 +40,7 @@ export default function NotificationsPanel({ session }) {
       });
     };
     reload();
-    const timer = setInterval(reload, 5000);
-    return () => { controller.abort(); clearInterval(timer); };
+    return () => { controller.abort(); };
   }, [session, filter, offset]);
 
   async function act(work, message) {

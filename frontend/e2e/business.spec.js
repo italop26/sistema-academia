@@ -5,11 +5,11 @@ const credentials = JSON.parse(readFileSync(process.env.E2E_CREDENTIALS, 'utf8')
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
 
 test('matrícula, mensalidade, pagamento e histórico ficam vinculados ao aluno certo', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#/alunos');
   await page.getByLabel('E-mail', { exact: true }).fill(credentials.email);
   await page.getByLabel('Senha', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Matrículas e mensalidades', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cadastros do seu espaço', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cadastrar aluno' })).toBeEnabled();
   const suffix = Date.now();
   const names = [`Aluno A ${suffix}`, `Aluno B ${suffix}`];
@@ -20,9 +20,12 @@ test('matrícula, mensalidade, pagamento e histórico ficam vinculados ao aluno 
   await expect(page.getByText('Cadastro registrado com histórico.', { exact: true })).toBeVisible();
 
   for (const name of names) {
+    await page.getByRole('navigation').getByRole('link', { name: 'Alunos e planos' }).click();
     await page.getByLabel('Nome do aluno', { exact: true }).fill(name);
     await page.getByRole('button', { name: 'Cadastrar aluno', exact: true }).click();
     await expect(page.getByLabel('Aluno em atendimento')).toBeEnabled();
+    await expect(page.getByText('Cadastro registrado com histórico.', { exact: true })).toBeVisible();
+    await page.getByRole('navigation').getByRole('link', { name: 'Matrículas e financeiro' }).click();
     await page.getByLabel('Aluno em atendimento').selectOption({ label: name });
     await expect(page.getByLabel('Plano da matrícula')).toBeEnabled();
     await page.getByLabel('Plano da matrícula').selectOption({ label: `${plan} · R$ 199,90` });

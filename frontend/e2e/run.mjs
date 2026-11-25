@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 
 const credentials = JSON.parse(readFileSync(process.env.E2E_CREDENTIALS, 'utf8'));
-const child = spawn(process.execPath, ['node_modules/@playwright/test/cli.js', 'test'], { stdio: ['ignore', 'pipe', 'pipe'] });
+const child = spawn(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', ...process.argv.slice(2)], { stdio: ['ignore', 'pipe', 'pipe'] });
 let output = '';
 child.stdout.on('data', (chunk) => { output += chunk; });
 child.stderr.on('data', (chunk) => { output += chunk; });

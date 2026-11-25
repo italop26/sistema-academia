@@ -4,7 +4,7 @@ x-backend: &backend
     target: runtime
   env_file: .env
   environment:
-    POSTGRES_HOST: postgres
+    DATABASE_URL: ${DATABASE_URL:-sqlite+pysqlite:///./data/academia.db}
     REDIS_HOST: redis
   init: true
   volumes:
@@ -12,6 +12,7 @@ x-backend: &backend
 
 services:
   postgres:
+    profiles: [postgres]
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Execute node scripts/setup-env.mjs}
@@ -45,9 +46,6 @@ services:
   migrate:
     <<: *backend
     command: [alembic, upgrade, head]
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   backend:
     <<: *backend

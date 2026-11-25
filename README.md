@@ -4,7 +4,17 @@ Sistema administrativo para academias e estúdios de Pilates, com cadastros, mat
 
 Este README apresenta o projeto para o GitHub. O [README_VALIDACAO.md](README_VALIDACAO.md) explica o uso passo a passo, os comandos de terminal e os roteiros de validação por etapa.
 
-## Funcionalidades
+## Estado da revisão — 23/11/2026
+
+O sistema tem os módulos administrativos implementados e pode seguir para testes locais em ambiente isolado, mas **a versão atual ainda não está totalmente validada para uso real**. Há também código e testes de aulas experimentais. Pix e envio de mensagens continuam simulados.
+
+Nesta revisão, os **27 testes JavaScript** e o **build da interface** passaram. No backend, a execução local apresentou **290 testes aprovados, 3 falhas de CORS e 2 testes de integração não selecionados**. O `.env` local permite a porta 5174, enquanto esses testes esperam 5173. Com `CORS_ORIGINS` definido apenas no processo de teste para a origem esperada, os **4 casos de CORS reexecutados passaram**. A suíte completa não foi repetida com essa configuração. Ruff e formatação de `app` e `tests` passaram.
+
+Na consulta ao Docker, nenhum ambiente da academia estava em execução. Testes de navegador, integração com serviços reais e estado das migrações do banco principal **não foram revalidados nesta rodada**. Nenhum código funcional, configuração persistente ou banco principal foi alterado. Resultados antigos abaixo são históricos, não uma certificação da versão atual.
+
+Próximos passos: isolar a configuração dos testes do `.env` local; executar integração e navegador no ambiente descartável; validar manualmente os fluxos antes de liberar uso real. Consulte os comandos e as pendências no [guia de validação](README_VALIDACAO.md#revisão-de-prontidão--23112026).
+
+## Módulos implementados
 
 | Módulo | Comportamento |
 | --- | --- |

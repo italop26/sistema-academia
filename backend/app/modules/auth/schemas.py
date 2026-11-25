@@ -2,7 +2,11 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 
-from app.modules.users.schemas import normalize_email
+from app.modules.users.schemas import AdminCreate, normalize_email
+
+
+class BootstrapRequest(AdminCreate):
+    setup_code: SecretStr = Field(min_length=32, max_length=128)
 
 
 class LoginRequest(BaseModel):

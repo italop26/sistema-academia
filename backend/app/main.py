@@ -22,6 +22,7 @@ from app.modules.notifications.routers import router as notifications_router
 from app.modules.payments.routers import router as payments_router
 from app.modules.plans.routers import router as plans_router
 from app.modules.students.routers import router as students_router
+from app.modules.trial_classes.routers import router as trial_classes_router
 from app.modules.webhooks.routers import admin_router as webhook_admin_router
 from app.modules.webhooks.routers import router as webhook_router
 
@@ -93,6 +94,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     for router in (
         students_router,
+        trial_classes_router,
         attendance_router,
         absence_router,
         plans_router,

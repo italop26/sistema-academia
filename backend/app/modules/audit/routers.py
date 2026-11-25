@@ -30,6 +30,7 @@ class EventPublic(Output):
 def history(
     entity_type: Literal[
         "student",
+        "trial_class",
         "check_in",
         "absence_detection",
         "plan",

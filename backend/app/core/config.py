@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     notification_batch_size: int = Field(default=50, ge=1, le=200)
     notification_dispatch_lease_seconds: int = Field(default=120, ge=30, le=600)
     absence_tracking_enabled: bool = False
+    trial_reminders_enabled: bool = False
+    bootstrap_token: SecretStr | None = Field(default=None, min_length=32, max_length=128)
     absence_batch_size: int = Field(default=50, ge=1, le=200)
 
     @model_validator(mode="after")

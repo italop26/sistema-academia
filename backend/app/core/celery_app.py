@@ -17,7 +17,11 @@ celery_app.conf.update(
     broker_connection_retry_on_startup=True,
     result_expires=3600,
     worker_hijack_root_logger=False,
-    imports=("app.modules.notifications.tasks", "app.modules.absence.tasks"),
+    imports=(
+        "app.modules.notifications.tasks",
+        "app.modules.absence.tasks",
+        "app.modules.trial_classes.tasks",
+    ),
     worker_prefetch_multiplier=1,
     broker_connection_timeout=3,
     broker_transport_options={
@@ -26,6 +30,7 @@ celery_app.conf.update(
         "socket_timeout": 2,
     },
     beat_schedule={
+        "trial-confirmations": {"task": "trial_classes.dispatch", "schedule": 60.0},
         "identify-absence": {"task": "absence.scan", "schedule": 300.0},
         "identify-overdue": {"task": "notifications.scan_overdue", "schedule": 300.0},
         "dispatch-reminders": {"task": "notifications.dispatch_pending", "schedule": 60.0},

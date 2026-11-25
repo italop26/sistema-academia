@@ -47,7 +47,7 @@ test('webhook assinado conclui somente uma vez e o painel identifica a simula√ß√
   const saved = await event.json();
   expect(saved.delivery_count).toBe(2);
   expect(saved.attempt_count).toBe(1);
-  await page.goto('/');
+  await page.goto('/#/financeiro');
   await page.getByLabel('E-mail', { exact: true }).fill(credentials.email);
   await page.getByLabel('Senha', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();

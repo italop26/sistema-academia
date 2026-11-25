@@ -23,6 +23,7 @@ services:
       PIX_WEBHOOK_TEST_SECRET: isolated-webhook-only-test-secret-12345678
       FINANCIAL_AUTOMATION_ENABLED: "true"
       ABSENCE_TRACKING_ENABLED: "true"
+      TRIAL_REMINDERS_ENABLED: "true"
       NOTIFICATION_DISPATCH_LEASE_SECONDS: "30"
     volumes: &business-test-volumes
       - ./backend:/app:ro
@@ -86,10 +87,12 @@ services:
       E2E_BASE_URL: http://frontend:5174
       E2E_CREDENTIALS: /test-data/e2e-credentials.json
       AUTOMATION_RUNTIME_TESTS: "1"
+      E2E_ARTIFACT_DIR: /artifacts
       PIX_WEBHOOK_TEST_SECRET: isolated-webhook-only-test-secret-12345678
     volumes:
       - ./frontend/e2e:/app/e2e:ro
       - ./frontend/playwright.config.js:/app/playwright.config.js:ro
+      - ./frontend/test-results:/artifacts
       - test_data:/test-data:ro
     depends_on:
       frontend:

@@ -9,7 +9,7 @@ test('fila de ausência permite acompanhar, encerrar e resolver pelo novo check-
   const cases = JSON.parse(readFileSync(join(dirname(process.env.E2E_CREDENTIALS), 'absence-runtime-fixtures.json'), 'utf8'));
   const login = await request.post('/api/auth/login', { data: { email: credentials.email, password: credentials.password } });
   const headers = { Authorization: `Bearer ${(await login.json()).access_token}` };
-  await page.goto('/');
+  await page.goto('/#/acompanhamento');
   await page.getByLabel('E-mail', { exact: true }).fill(credentials.email);
   await page.getByLabel('Senha', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -26,9 +26,11 @@ test('fila de ausência permite acompanhar, encerrar e resolver pelo novo check-
   await row.getByRole('button', { name: 'Histórico do acompanhamento', exact: true }).click();
   await expect(panel.getByRole('region', { name: 'Histórico do acompanhamento', exact: true })).toContainText('Contato de retorno iniciado');
   const attendance = page.getByRole('region', { name: 'Frequência dos alunos', exact: true });
+  await page.getByRole('navigation').getByRole('link', { name: 'Frequência', exact: false }).click();
   await attendance.getByLabel('Aluno da frequência').selectOption(cases[0].student_id);
   await attendance.getByRole('button', { name: 'Registrar presença', exact: true }).click();
   await expect(attendance.getByText('Total de presenças: 1', { exact: true })).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Acompanhamento', exact: false }).click();
   await panel.getByLabel('Situação do acompanhamento').selectOption('resolvido');
   await expect(row).toContainText('Retorno registrado por check-in.');
   await panel.getByLabel('Situação do acompanhamento').selectOption('pendente');

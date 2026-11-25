@@ -14,13 +14,14 @@ test('painel protegido, login real e logout revogado no Redis', async ({ page })
   page.on('console', (message) => consoleMessages.push(message.text()));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Entrar no sistema' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Painel administrativo' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Visão geral' })).toHaveCount(0);
   await page.screenshot({ path: '/artifacts/login.png', fullPage: true });
   const response = page.waitForResponse((item) => item.url().endsWith('/api/auth/login'));
   await login(page);
   const token = (await (await response).json()).access_token;
-  await expect(page.getByRole('heading', { name: 'Painel administrativo' })).toBeVisible();
-  await expect(page.getByText('Sistema disponível', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visão geral' })).toBeVisible();
+  await page.getByText('Disponibilidade dos serviços', { exact: true }).click();
+  await expect(page.getByText('Conectado', { exact: true })).toBeVisible();
   const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
   expect(JSON.stringify(storage).includes(token)).toBe(false);
   expect(consoleMessages.some((item) => item.includes(token) || item.includes(credentials.password))).toBe(false);
@@ -37,18 +38,18 @@ test('painel protegido, login real e logout revogado no Redis', async ({ page })
 test('credenciais inválidas mostram mensagem sem liberar painel', async ({ page }) => {
   await login(page, credentials.email, 'invalid-password');
   await expect(page.getByRole('alert')).toContainText('E-mail ou senha inválidos.');
-  await expect(page.getByRole('heading', { name: 'Painel administrativo' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Visão geral' })).toHaveCount(0);
 });
 
 test('membro não tem acesso administrativo', async ({ page }) => {
   await login(page, credentials.member);
   await expect(page.getByRole('alert')).toContainText('conta de administrador');
-  await expect(page.getByRole('heading', { name: 'Painel administrativo' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Visão geral' })).toHaveCount(0);
 });
 
 test('recarregar não persiste sessão e token expirado é recusado pela API', async ({ page }) => {
   await login(page);
-  await expect(page.getByRole('heading', { name: 'Painel administrativo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visão geral' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Entrar no sistema' })).toBeVisible();
   const status = await page.evaluate(async (value) => {
@@ -61,7 +62,7 @@ test('recarregar não persiste sessão e token expirado é recusado pela API', a
 test('expiração automática volta ao login', async ({ page }) => {
   await page.clock.install();
   await login(page);
-  await expect(page.getByRole('heading', { name: 'Painel administrativo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visão geral' })).toBeVisible();
   await page.clock.fastForward(16 * 60 * 1000);
   await expect(page.getByRole('heading', { name: 'Entrar no sistema' })).toBeVisible();
   await expect(page.getByRole('alert')).toContainText('Sua sessão expirou');
@@ -82,7 +83,7 @@ test('carregamento bloqueia envio duplicado', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Aguarde…' })).toBeDisabled();
   await expect(page.getByRole('status')).toContainText('Validando acesso');
   release();
-  await expect(page.getByRole('heading', { name: 'Painel administrativo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visão geral' })).toBeVisible();
 });
 
 test('tela de login cabe na viewport móvel', async ({ page }) => {

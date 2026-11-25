@@ -3,6 +3,20 @@ export class ApiError extends Error {
 }
 
 const messages = {
+  setup_denied: 'Código local de configuração inválido ou cadastro inicial indisponível.',
+  admin_exists: 'A primeira conta já foi criada. Use o login para entrar.',
+  user_conflict: 'Este e-mail já está cadastrado.',
+  schedule_conflict: 'Já existe uma aula nesse intervalo. Escolha outro horário.',
+  past_schedule: 'Escolha um horário futuro.',
+  request_conflict: 'Esta solicitação já foi usada com outros dados. Atualize a agenda.',
+  stale_version: 'A aula mudou. Atualize a agenda antes de continuar.',
+  closed_trial: 'Esta aula já foi finalizada.',
+  started_trial: 'A aula já começou e não pode ser reagendada.',
+  inactive_student: 'Selecione um aluno ativo.',
+  same_schedule: 'Informe um novo intervalo para reagendar.',
+  invalid_confirmation: 'Aula indisponível para confirmação.',
+  future_outcome: 'Aguarde o início da aula para registrar o resultado.',
+  invalid_period: 'Confira o período informado.',
   absence_disabled: 'A detecção de ausências está desativada.',
   followup_changed: 'O acompanhamento foi atualizado. Atualize a lista antes de continuar.',
   attendance_ineligible: 'Aluno sem matrícula disponível para presença. Confira a vigência e as suspensões.',

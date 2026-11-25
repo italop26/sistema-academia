@@ -4,7 +4,7 @@ import { loadCollection, money, parseCents, statusLabel } from '../api/business.
 const localDate = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
 const dateLabel = (date) => date?.slice(0, 10).split('-').reverse().join('/') || '—';
 
-export default function Management({ session }) {
+export default function Management({ session, mode = 'finance' }) {
   const [students, setStudents] = useState([]);
   const [plans, setPlans] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
@@ -107,14 +107,14 @@ export default function Management({ session }) {
 
   return (
     <section className="management" aria-label="Gestão de matrículas e mensalidades" aria-busy={busy || loading}>
-      <h2>Matrículas e mensalidades</h2>
-      <p className="description">Cadastre alunos e planos, acompanhe as matrículas e registre os recebimentos.</p>
+      <h2>{mode === 'students' ? 'Cadastros do seu espaço' : 'Matrículas e mensalidades'}</h2>
+      <p className="description">{mode === 'students' ? 'O primeiro passo para acompanhar cada aluno.' : 'Acompanhe os contratos e registre os recebimentos.'}</p>
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="success">{notice}</p>}
       {loading && <p role="status">Carregando cadastros…</p>}
       <fieldset disabled={busy || loading}>
         <legend className="sr-only">Cadastros e cobranças</legend>
-        <div className="management-grid">
+        {mode === 'students' && <div className="management-grid">
           <form className="status-card" onSubmit={(event) => submitCreate(event, 'students')}>
             <h3>Novo aluno</h3>
             <label htmlFor="student-name">Nome do aluno</label><input id="student-name" name="name" required maxLength={100} />
@@ -127,7 +127,7 @@ export default function Management({ session }) {
             <label htmlFor="plan-price">Mensalidade do plano (R$)</label><input id="plan-price" name="price" inputMode="decimal" placeholder="199,90" required />
             <button>Cadastrar plano</button>
           </form>
-        </div>
+        </div>}
         <div className="filters">
           <div><label htmlFor="selected-student">Aluno em atendimento</label>
             <select id="selected-student" value={studentId} onChange={(event) => setStudentId(event.target.value)}>
@@ -135,7 +135,7 @@ export default function Management({ session }) {
               {students.map((student) => <option key={student.id} value={student.id}>{student.name}{student.email ? ` · ${student.email}` : ''}{!student.is_active ? ' (inativo)' : ''}</option>)}
             </select>
           </div>
-          <div><label htmlFor="competence">Competência</label><input id="competence" type="month" value={competence} required onChange={(event) => { if (event.target.value) setCompetence(event.target.value); }} /></div>
+          {mode === 'finance' && <div><label htmlFor="competence">Competência</label><input id="competence" type="month" value={competence} required onChange={(event) => { if (event.target.value) setCompetence(event.target.value); }} /></div>}
         </div>
         {!students.length && !loading && <p>Nenhum aluno cadastrado.</p>}
         <details className="status-card"><summary>Planos cadastrados ({plans.length})</summary>
@@ -150,7 +150,7 @@ export default function Management({ session }) {
             <button type="button" className="secondary" onClick={() => showHistory('student', selected)}>Histórico do aluno</button>
             {selected.is_active && <button type="button" className="secondary" onClick={() => openOperation('students', selected)}>Desativar aluno</button>}
           </div></div>
-          <form className="status-card" onSubmit={(event) => submitCreate(event, 'enrollments')}>
+          {mode === 'finance' && <><form className="status-card" onSubmit={(event) => submitCreate(event, 'enrollments')}>
             <h3>Nova matrícula</h3>
             <label htmlFor="enrollment-plan">Plano da matrícula</label>
             <select id="enrollment-plan" name="plan_id" required defaultValue=""><option value="" disabled>Selecione um plano ativo</option>
@@ -184,7 +184,8 @@ export default function Management({ session }) {
                 {['pendente', 'vencida'].includes(fee.status) && <><button type="button" onClick={() => openOperation('pay', fee)}>Registrar pagamento</button><button type="button" className="secondary" onClick={() => openOperation('cancel-fee', fee)}>Cancelar mensalidade</button></>}
               </div></td>
             </tr>)}</tbody>
-          </table></div>
+          </table></div></>}
+          {mode === 'students' && <p><a href="#/financeiro">Abrir matrículas e financeiro →</a></p>}
         </>}
         {operation && <form className="status-card operation" onSubmit={confirmOperation} aria-label="Confirmar alteração">
           <h3>{operation.kind === 'pay' ? 'Confirmar pagamento manual' : 'Confirmar alteração'}</h3>

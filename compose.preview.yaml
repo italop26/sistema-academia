@@ -1,0 +1,80 @@
+# Prévia local independente: sem volumes, dados ou portas do ambiente principal.
+# docker compose -p academia-preview -f compose.preview.yaml up -d
+x-preview: &preview
+  image: sistemadeacademia-tests:latest
+  environment: &preview-env
+    APP_ENV: test
+    PREVIEW_ONLY: "1"
+    PYTHONPATH: /app
+    DATABASE_URL: sqlite+pysqlite:///./data/preview.db
+    REDIS_HOST: redis
+    REDIS_PASSWORD: preview-local-only
+    JWT_SECRET_KEY: preview-local-signing-key-not-for-production-2026
+    TRIAL_REMINDERS_ENABLED: "true"
+    FINANCIAL_AUTOMATION_ENABLED: "true"
+    ABSENCE_TRACKING_ENABLED: "true"
+  volumes:
+    - ./backend:/app:ro
+    - preview_data:/app/data
+    - ./scripts:/preview-scripts:ro
+  init: true
+services:
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no", --requirepass, preview-local-only]
+    healthcheck:
+      test: [CMD, redis-cli, -a, preview-local-only, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  backend:
+    <<: *preview
+    volumes:
+      - ./backend:/app:ro
+      - preview_data:/app/data
+      - ./scripts:/preview-scripts:ro
+      - ./.preview:/preview-access
+    command: [python, /preview-scripts/preview.py]
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  worker:
+    <<: *preview
+    command: [celery, -A, app.core.celery_app:celery_app, worker, --loglevel=WARNING, --concurrency=2]
+    depends_on:
+      backend:
+        condition: service_healthy
+  scheduler:
+    <<: *preview
+    command: [celery, -A, app.core.celery_app:celery_app, beat, --loglevel=WARNING, --schedule=/tmp/preview-beat]
+    depends_on:
+      backend:
+        condition: service_healthy
+  frontend:
+    image: academia-validation-e2e:latest
+    environment:
+      VITE_API_URL: /api
+      API_PROXY_TARGET: http://backend:8000
+      VITE_DEMO_MODE: "true"
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/index.html:/app/index.html:ro
+      - ./frontend/vite.config.js:/app/vite.config.js:ro
+    command: [npm, run, dev, --, --host, 0.0.0.0, --port, "5174"]
+    ports:
+      - "127.0.0.1:${PREVIEW_PORT:-5175}:5174"
+    networks: [default, preview_web]
+    depends_on:
+      backend:
+        condition: service_healthy
+networks:
+  default:
+    internal: true
+  preview_web:
+volumes:
+  preview_data:

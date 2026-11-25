@@ -23,7 +23,7 @@ test('mensalidade vencida gera lembrete simulado pelo worker e aparece no painel
   const enrollment = await post('/admin/enrollments', { student_id: student.id, plan_id: plan.id,
     starts_on: `${competence}-01`, due_day: 1 });
   await post('/admin/monthly-fees/generate', { enrollment_id: enrollment.id, competence });
-  await page.goto('/');
+  await page.goto('/#/financeiro');
   await page.getByLabel('E-mail', { exact: true }).fill(credentials.email);
   await page.getByLabel('Senha', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -69,7 +69,7 @@ test('painel de lembretes pagina, filtra e apresenta nomes longos no celular', a
     return (await response.json()).filter(row => row.student_name.startsWith(batch)).length;
   }, { timeout: 30000 }).toBe(25);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/#/financeiro');
   await page.getByLabel('E-mail', { exact: true }).fill(credentials.email);
   await page.getByLabel('Senha', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();

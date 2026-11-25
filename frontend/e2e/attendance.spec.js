@@ -17,7 +17,7 @@ test('check-in diário, suspensão e retomada preservam o histórico individual'
   const plan = await post('/admin/plans', { name: 'Plano frequência', monthly_amount_cents: 10000 });
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
   const enrollment = await post('/admin/enrollments', { student_id: student.id, plan_id: plan.id, starts_on: today, due_day: 1 });
-  await page.goto('/');
+  await page.goto('/#/frequencia');
   await page.getByLabel('E-mail', { exact: true }).fill(credentials.email);
   await page.getByLabel('Senha', { exact: true }).fill(credentials.password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
