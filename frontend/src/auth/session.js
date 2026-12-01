@@ -28,6 +28,22 @@ export function createSession(api, {
     clear();
     emit({ status: 'anonymous', user: null, error: 'Sua sessão expirou. Entre novamente.' });
   };
+  async function authorizedUser(accessToken, signal) {
+    const identity = await (api.me || api.admin)(accessToken, signal);
+    if (!identity || identity.is_active !== true) throw new Error('Conta inativa ou inválida.');
+    if (identity.role === 'admin') {
+      const user = api.me && api.admin ? await api.admin(accessToken, signal) : identity;
+      if (user?.role !== 'admin' || user.is_active !== true) {
+        throw new Error('Este acesso exige uma conta administrativa ativa.');
+      }
+      return user;
+    }
+    if (identity.role === 'member' && api.student) {
+      await api.student(accessToken, signal);
+      return identity;
+    }
+    throw new Error('Esta conta não tem acesso ao portal.');
+  }
 
   return {
     getState: () => state,
@@ -64,11 +80,8 @@ export function createSession(api, {
           || result.expires_in <= 0 || result.expires_in > 3600) {
           throw new Error('A API retornou uma sessão inválida.');
         }
-        const user = await api.admin(result.access_token, signal);
+        const user = await authorizedUser(result.access_token, signal);
         if (attempt !== generation) return;
-        if (!user || user.role !== 'admin' || user.is_active !== true) {
-          throw new Error('Este acesso exige uma conta de administrador.');
-        }
         token = result.access_token;
         deadline = started + result.expires_in * 1000;
         if (now() >= deadline) { expire(); return; }
@@ -87,9 +100,8 @@ export function createSession(api, {
       const attempt = generation;
       emit({ status: 'verifying', user: null, error: '' });
       try {
-        const user = await api.admin(token);
+        const user = await authorizedUser(token);
         if (attempt !== generation) return;
-        if (user?.role !== 'admin' || !user.is_active) { expire(); return; }
         emit({ status: 'authenticated', user, error: '' });
       } catch (error) {
         if (attempt !== generation) return;

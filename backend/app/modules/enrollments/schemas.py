@@ -10,6 +10,7 @@ from app.core.domain import Input, Output, Reason
 class EnrollmentCreate(Input):
     student_id: UUID
     plan_id: UUID
+    training_program_id: UUID | None = None
     starts_on: date
     ends_on: date | None = None
     due_day: int = Field(strict=True, ge=1, le=31)

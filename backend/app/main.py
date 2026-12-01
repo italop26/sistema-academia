@@ -21,7 +21,11 @@ from app.modules.health.routers import router as health_router
 from app.modules.notifications.routers import router as notifications_router
 from app.modules.payments.routers import router as payments_router
 from app.modules.plans.routers import router as plans_router
+from app.modules.students.portal_routers import admin_router as student_access_admin_router
+from app.modules.students.portal_routers import router as student_portal_router
 from app.modules.students.routers import router as students_router
+from app.modules.training.routers import admin_router as training_admin_router
+from app.modules.training.routers import student_router as student_training_router
 from app.modules.trial_classes.routers import router as trial_classes_router
 from app.modules.webhooks.routers import admin_router as webhook_admin_router
 from app.modules.webhooks.routers import router as webhook_router
@@ -67,7 +71,8 @@ def create_app() -> FastAPI:
             )
             response = error_response(request, 500, "internal_error", "Erro interno do servidor.")
         response.headers["X-Request-ID"] = request.state.request_id
-        if request.url.path.startswith(("/auth/", "/admin/", "/webhooks/")):
+        private_paths = ("/auth/", "/admin/", "/student/", "/student-access/", "/webhooks/")
+        if request.url.path.startswith(private_paths):
             response.headers["Cache-Control"] = "no-store"
             response.headers["Pragma"] = "no-cache"
         logger.info(
@@ -86,7 +91,7 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
         expose_headers=["X-Request-ID"],
     )
@@ -94,6 +99,10 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     for router in (
         students_router,
+        student_access_admin_router,
+        student_portal_router,
+        training_admin_router,
+        student_training_router,
         trial_classes_router,
         attendance_router,
         absence_router,

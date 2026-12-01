@@ -3,6 +3,10 @@ export class ApiError extends Error {
 }
 
 const messages = {
+  student_access_unavailable: 'Confira se o aluno esta ativo, tem e-mail cadastrado e ainda nao possui acesso.',
+  student_access_exists: 'Este aluno ja possui acesso ao portal.',
+  student_invitation_invalid: 'Convite invalido ou expirado. Peca um novo convite a academia.',
+  forbidden: 'Sua conta nao tem permissao para acessar esta area.',
   setup_denied: 'Código local de configuração inválido ou cadastro inicial indisponível.',
   admin_exists: 'A primeira conta já foi criada. Use o login para entrar.',
   user_conflict: 'Este e-mail já está cadastrado.',

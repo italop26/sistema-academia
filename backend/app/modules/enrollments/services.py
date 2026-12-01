@@ -14,6 +14,7 @@ from app.modules.enrollments.schemas import (
 )
 from app.modules.plans.repositories import PlanRepository
 from app.modules.students.repositories import StudentRepository
+from app.modules.training.models import EnrollmentProgramAssignment, PlanTrainingOption, TrainingProgram
 
 
 class EnrollmentService:
@@ -29,13 +30,46 @@ class EnrollmentService:
             plan = required(PlanRepository(session).get(str(data.plan_id), lock=True), "Plano")
             if not student.is_active or not plan.is_active:
                 raise ApplicationError("inactive_record", "Aluno e plano devem estar ativos.", 409)
+            options = session.scalars(
+                select(PlanTrainingOption)
+                .join(TrainingProgram, TrainingProgram.id == PlanTrainingOption.program_id)
+                .where(
+                    PlanTrainingOption.plan_id == plan.id,
+                    TrainingProgram.status == "published",
+                )
+            ).all()
+            chosen_program_id = str(data.training_program_id) if data.training_program_id else None
+            allowed_program_ids = {option.program_id for option in options}
+            if options and chosen_program_id is None:
+                recommended = [option.program_id for option in options if option.is_recommended]
+                if recommended:
+                    chosen_program_id = recommended[0]
+                elif len(options) == 1:
+                    chosen_program_id = options[0].program_id
+            if chosen_program_id and chosen_program_id not in allowed_program_ids:
+                raise ApplicationError(
+                    "program_not_in_plan", "A jornada escolhida não está disponível neste plano.", 409
+                )
+            if data.training_program_id and not options:
+                raise ApplicationError(
+                    "program_not_in_plan", "Associe jornadas publicadas ao plano antes da matrícula.", 409
+                )
             enrollment = Enrollment(
-                **data.model_dump(exclude={"student_id", "plan_id"}),
+                **data.model_dump(exclude={"student_id", "plan_id", "training_program_id"}),
                 student_id=student.id,
                 plan_id=plan.id,
                 amount_cents=plan.monthly_amount_cents,
             )
             self.repository.add(enrollment)
+            if chosen_program_id:
+                session.add(
+                    EnrollmentProgramAssignment(
+                        enrollment_id=enrollment.id,
+                        program_id=chosen_program_id,
+                        assigned_by=actor_id,
+                        source="recommended" if not data.training_program_id else "admin",
+                    )
+                )
             result = EnrollmentPublic.model_validate(enrollment)
             record_event(
                 session,
@@ -43,7 +77,7 @@ class EnrollmentService:
                 enrollment.id,
                 "created",
                 actor_id,
-                result.model_dump(mode="json"),
+                {**result.model_dump(mode="json"), "training_program_id": chosen_program_id},
             )
         return result
 

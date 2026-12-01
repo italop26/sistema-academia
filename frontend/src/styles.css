@@ -164,3 +164,40 @@ footer { margin-top: 32px; }
 @media (max-width: 900px) { .shell { width: calc(100% - 40px); } .workspace { grid-template-columns: 1fr; gap: 0; } .sidebar { padding-top: 20px; } .sidebar > .eyebrow, .sidebar-note { display: none; } .sidebar nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .sidebar nav a { justify-content: center; text-align: center; } .sidebar nav a span { display: none; } .login-layout { gap: 30px; } .trial-card { grid-template-columns: 100px minmax(0, 1fr); } .trial-card > .actions { grid-column: 1 / -1; } }
 @media (max-width: 600px) { .shell { width: calc(100% - 28px); } .brand-caption { display: none; } .brand { font-size: 16px; padding: 18px 0; } .sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panel-heading { gap: 10px; } .panel-heading h1 { font-size: 27px; } .status-card, .login-card { padding: 20px; } .overview-hero { padding: 25px; } .hero-symbol { display: none; } .metric-grid { gap: 10px; } .metric-grid article { padding: 16px; } .metric-grid strong { font-size: 28px; } .trial-filters, .schedule-fields { grid-template-columns: 1fr; } .section-toolbar { flex-direction: column; align-items: stretch; gap: 0; } .trial-card { padding: 18px; gap: 15px; } .login-layout { padding: 30px 0; } .movement-art, .intro-note { display: none; } .login-layout .intro { margin-bottom: 20px; } .login-layout h1 { font-size: 40px; margin-bottom: 12px; } .login-layout .eyebrow { margin-bottom: 12px; } .login-layout .description { font-size: 14px; } .pagination { justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+/* Training catalog, student exercises, and separated enrollment details. */
+.student-enrollment { display: grid; grid-template-columns: minmax(250px, .75fr) minmax(0, 1.5fr); gap: 18px; align-items: start; margin: 20px 0; }
+.student-enrollment > .status-card { margin: 0; }
+.student-program, .journey-choice, .workout-history { min-width: 0; }
+.enrollment-facts, .student-profile dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.enrollment-facts div, .student-profile dl div, .exercise-prescription div { min-width: 0; padding: 12px; background: #F3F7FA; border-radius: 8px; }
+.enrollment-facts dt, .student-profile dt, .exercise-prescription dt { color: #53677C; font-size: 11px; }
+.enrollment-facts dd, .student-profile dd, .exercise-prescription dd { margin: 5px 0 0; font-weight: 650; }
+.student-workout { border: 1px solid #D7E1EB; border-radius: 10px; padding: 16px; margin: 14px 0; background: #fff; }
+.student-workout summary, .program-card summary, .workout-history summary { cursor: pointer; font-weight: 650; }
+.student-workout summary span { float: right; color: #53677C; font-size: 12px; font-weight: 400; }
+.student-exercise-list { padding-left: 22px; }
+.student-exercise { padding: 12px 0; border-bottom: 1px solid #E4EBF1; }
+.student-exercise:last-child { border-bottom: 0; }
+.student-exercise > .badge { margin-left: 8px; }
+.student-exercise p { font-size: 13px; line-height: 1.6; }
+.exercise-prescription { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.exercise-prescription div { padding: 8px 12px; }
+.coach-note { border-left: 3px solid #16B8B1; padding: 9px 12px; background: #EFFAF9; }
+.journey-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.journey-option { border: 1px solid #D7E1EB; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.journey-option h3 { margin: 12px 0 8px; }
+.exercise-builder-row { border-bottom: 1px solid #E4EBF1; padding: 14px 0; }
+.exercise-builder-row > label { display: flex; gap: 8px; align-items: center; }
+.exercise-builder-row > label input, .inline-choice input, .record-list input[type="checkbox"], .record-list input[type="radio"] { width: auto; min-height: auto; }
+.program-card { border: 1px solid #D7E1EB; border-radius: 10px; padding: 16px; margin: 12px 0; }
+.program-card li { margin: 12px 0; }
+.full-width { grid-column: 1 / -1; }
+.inline-choice { display: flex; align-items: center; gap: 7px; margin: 8px 0 8px 24px; font-size: 12px; }
+.fee-generation { background: #F3F7FA; padding: 18px; }
+.fee-generation h4 { margin-top: 0; }
+.fee-generation .record-list > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-workout-history { margin-top: 8px; font-size: 12px; }
+.admin-workout-history ol { padding-left: 20px; }
+@media (max-width: 850px) { .student-enrollment { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .journey-options, .enrollment-facts, .student-profile dl { grid-template-columns: 1fr; } .fee-generation .record-list > div { align-items: flex-start; flex-direction: column; } }

@@ -27,9 +27,21 @@ Próximos passos: isolar a configuração dos testes do `.env` local; executar i
 | Frequência | Uma presença diária por aluno, histórico individual, última visita e suspensão/retomada com motivo |
 | Ausência | Detecção de alunos elegíveis após 240 horas completas sem presença |
 | Acompanhamento | Fila com pendente, em acompanhamento, resolvido e encerrado; responsável, observações e histórico |
+| Acesso do aluno | Convite individual para cadastro existente, login JWT, vínculo validado por requisição e perfil inicial protegido |
 
-Pix e mensagens externas não estão integrados a provedores reais. Não há portal do aluno, presença por aula ou emissão automática de novas mensalidades nesta versão.
+Pix e mensagens externas ainda não usam provedores reais. A área do aluno começou com convite, login e perfil inicial; treinos, frequência pessoal e outras funções ainda estão planejados. Presença por aula e emissão automática de novas mensalidades também não estão disponíveis.
 
+## Área do aluno: etapa inicial
+
+A primeira etapa do portal está implementada no código e ainda precisa de validação. O administrador pode gerar um convite individual para um cadastro de aluno ativo que já tenha e-mail e ainda não possua acesso. O aluno usa o convite de uso único, válido por 24 horas, para criar a própria senha. O fluxo vincula a conta ao cadastro existente e não cria alunos duplicados.
+
+O login usa o JWT já adotado pelo sistema. Em cada requisição, o backend valida a sessão e deriva o cadastro do aluno a partir do usuário autenticado; o perfil inicial expõe somente os dados daquele vínculo. As regras e rotas do portal ficam organizadas em arquivos próprios dentro do módulo `students`. A tela inicial já apresenta nome, e-mail e situação, preparada para receber os próximos recursos.
+
+As regressões existentes de autenticação/cadastros e frontend passaram; o build também passou. O fluxo completo de convite e ativação ainda precisa de validação funcional específica. Treinos, progresso, orientação, visitas, dados de matrícula e tour guiado permanecem planejados.
+
+## Próximas etapas do portal e da área administrativa
+
+A sessão/login do aluno já foi validada pelo usuário. A próxima sequência proposta é organizar as tarefas administrativas e criar jornadas de treino no administrador antes de permitir que o aluno escolha opções aprovadas pela academia. O plano de mensalidade continua separado da jornada de treino. O roteiro, as responsabilidades e as decisões ainda pendentes estão em [docs/ROADMAP_PORTAL_ALUNO_ADMIN.md](docs/ROADMAP_PORTAL_ALUNO_ADMIN.md).
 ## Regras de frequência e ausência
 
 O check-in usa o horário do servidor e a data de **America/Fortaleza**. Exige aluno ativo e matrícula pertencente ao aluno, vigente, ativa e sem suspensão. Repetições no mesmo dia conservam uma única presença; chaves de idempotência ficam persistidas. Não há lançamento retroativo ou exclusão de presença pela API.
@@ -83,7 +95,8 @@ O script prepara o `.env`, gera segredos ausentes e preserva os existentes. O Co
 
 | Endereço | Finalidade |
 | --- | --- |
-| http://localhost:5174 | Interface administrativa |
+| http://localhost:5174/ | Portal do aluno e entrada principal |
+| http://localhost:5174/adm | Painel administrativo para demonstração |
 | http://localhost:8002/docs | Contratos da API em desenvolvimento |
 | http://localhost:8002/health | Prontidão de banco e Redis |
 | http://localhost:8002/health/live | Processo da API |
@@ -129,6 +142,9 @@ Rotas `/admin/*` exigem usuário ativo com perfil administrador.
 | --- | --- | --- |
 | POST | `/auth/login` | Entrar |
 | POST | `/auth/logout` | Revogar a sessão |
+| POST | `/admin/students/{id}/access-invitation` | Gerar convite de ativação de uso único para um cadastro existente |
+| POST | `/student-access/activate` | Ativar o acesso e definir a senha escolhida pelo aluno |
+| GET | `/student/me` | Perfil do aluno autenticado, vinculado no servidor à própria conta |
 | GET/POST | `/admin/students`, `/admin/plans`, `/admin/enrollments` | Cadastros e contratos |
 | POST | `/admin/attendance/check-ins` | Presença idempotente |
 | GET | `/admin/attendance/students/{id}` | Última visita e total |
@@ -140,6 +156,10 @@ Rotas `/admin/*` exigem usuário ativo com perfil administrador.
 | GET | `/admin/absence/status`, `/admin/absence/runs` | Estado e execuções da detecção |
 | POST | `/admin/absence/scan` | Verificação administrativa, respeitando reserva e backoff |
 | GET | `/admin/history` | Eventos de auditoria |
+| GET/POST/PUT | `/admin/training/*` | Catálogo, jornadas, vínculo com planos e acompanhamento administrativo |
+| GET | `/student/training` | Matrículas ativas, jornada e exercícios liberados para o aluno |
+| POST | `/student/enrollments/{id}/training` | Escolher uma jornada liberada no plano |
+| POST | `/student/enrollments/{id}/training-days/{day_id}/complete` | Registrar treino concluído |
 
 Os schemas completos ficam no OpenAPI da aplicação. O transporte usa respostas de erro padronizadas e impede cache das rotas administrativas.
 
@@ -167,8 +187,24 @@ Validação registrada em **12/11/2026**: **271 testes de backend** (269 de regr
 - [Matrículas e mensalidades](docs/MATRICULAS_MENSALIDADES.md)
 - [Pix de teste](docs/PIX_SIMULADO.md)
 - [Automações financeiras](docs/AUTOMACAO_FINANCEIRA.md)
+- [Relatório do catálogo e jornadas de treino — 01/12/2026](docs/RELATORIO_CATALOGO_JORNADAS_2026-12-01.md)
 - [Relatório de frequência — etapa 1](docs/RELATORIO_FREQUENCIA_ETAPA_1.md)
 - [Relatório de ausência — etapa 2](docs/RELATORIO_FREQUENCIA_ETAPA_2.md)
 - [Acompanhamento e fechamento — etapa 3](docs/RELATORIO_FREQUENCIA_ETAPA_3.md)
 
 O Compose é destinado a desenvolvimento local e usa Vite para servir o frontend. Publicação na internet, TLS, backup recorrente, retenção e monitoramento de produção exigem preparação própria. SQLite aceita um escritor por vez; os testes locais não definem capacidade máxima. Histórico protegido pela API e por transações não é inviolável contra acesso SQL privilegiado.
+
+## Registro do dia — 30/11/2026
+
+- Foi definida a arquitetura inicial da área do aluno: treinos do dia com instruções, progresso e frequência, orientação antes do treino, informações de matrícula, perfil e um tour inicial pelo aplicativo. Esses recursos serão desenvolvidos por etapas.
+- A área do aluno já tem uma etapa inicial de acesso com JWT, perfil protegido e vínculo com o cadastro existente. O módulo administrativo de usuários é `backend/app/modules/users/` (modelo `User`, tabela `users`); a autenticação está em `backend/app/modules/auth/`.
+- A inspeção inicial confundiu o volume de prévia `academia-preview_preview_data` com o banco ativo. A conferência posterior no volume usado pelo Compose identificou 1 aluno, 1 plano, 1 matrícula e 2 usuários; esses registros foram preservados. Nenhuma conta foi transferida e senhas continuam protegidas por hash.
+- Após concluir as funcionalidades, revisar a estrutura do projeto, remover ou reorganizar itens usados apenas para validação e atualizar a documentação conforme a estrutura final.
+
+## Registro do dia — 01/12/2026
+
+- O banco recebeu o catálogo de três modalidades (musculação, calistenia e Pilates), 24 exercícios e seis jornadas de iniciante, duas por modalidade, organizadas em dois dias cada. Os exercícios e jornadas são conteúdo inicial para revisão da equipe; as seis jornadas começam como rascunho e não são oferecidas aos alunos até publicação.
+- Planos comerciais continuam separados das jornadas: o preço é definido pela academia; uma matrícula preserva o valor contratado e pode receber uma jornada ou opções de jornada publicadas no plano. Esta estrutura deixa o caminho livre para ampliar cobranças e meios de pagamento.
+- O administrador tem áreas separadas para planos comerciais, matrículas, catálogo/jornadas e financeiro. O aluno vê cada matrícula, a jornada ativa e os exercícios em blocos separados, e registra a conclusão dos treinos. A equipe consulta o histórico na matrícula.
+- A migração `20261201_01` foi aplicada depois de uma cópia de segurança SQLite no volume persistente (`academia-pre-training-20261201.db`). O banco ficou na revisão `20261201_01`; contagens atuais de aluno/plano/matrícula/usuários: 1/1/1/2.
+- Referências para os exemplos de movimentos: [ACSM — recomendações de treinamento resistido](https://acsm.org/resistance-training-guidelines-update-2026/), [guia de atividade física dos EUA — movimentos com peso corporal](https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf), [NHS — Pilates para iniciantes](https://www.nhs.uk/live-well/exercise/pilates-and-yoga/pilates-for-beginners/) e [NHS — exercícios de força](https://www.nhs.uk/live-well/exercise/strength-exercises/). As referências informam exemplos gerais; a prescrição e adaptação cabem à equipe da academia.

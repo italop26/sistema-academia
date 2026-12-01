@@ -12,6 +12,8 @@ from app.modules.notifications import models as notification_models  # noqa: F40
 from app.modules.payments import models as payment_models  # noqa: F401
 from app.modules.plans import models as plan_models  # noqa: F401
 from app.modules.students import models as student_models  # noqa: F401
+from app.modules.students import portal_models as student_portal_models  # noqa: F401
+from app.modules.training import models as training_models  # noqa: F401
 from app.modules.trial_classes import models as trial_models  # noqa: F401
 from app.modules.users import models as user_models  # noqa: F401
 from app.modules.webhooks import models as webhook_models  # noqa: F401

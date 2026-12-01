@@ -5,12 +5,15 @@ import AttendancePanel from './AttendancePanel.jsx';
 import FollowupsPanel from './FollowupsPanel.jsx';
 import TrialClassesPanel from './TrialClassesPanel.jsx';
 import Overview from './Overview.jsx';
+import TrainingAdminPanel from './TrainingAdminPanel.jsx';
 import { brand } from '../brand.js';
 
 const pages = [
-  ['visao-geral', 'Visão geral', '01'], ['alunos', 'Alunos e planos', '02'],
-  ['financeiro', 'Matrículas e financeiro', '03'], ['frequencia', 'Frequência', '04'],
-  ['acompanhamento', 'Acompanhamento', '05'], ['aulas', 'Aulas experimentais', '06'],
+  ['visao-geral', 'Visão geral', '01'], ['alunos', 'Alunos', '02'],
+  ['planos', 'Planos comerciais', '03'], ['matriculas', 'Matrículas', '04'],
+  ['treinos', 'Exercícios e jornadas', '05'], ['financeiro', 'Financeiro', '06'],
+  ['frequencia', 'Frequência', '07'], ['acompanhamento', 'Acompanhamento', '08'],
+  ['aulas', 'Aulas experimentais', '09'],
 ];
 const currentPage = () => location.hash.replace(/^#\/?/, '') || 'visao-geral';
 
@@ -32,6 +35,9 @@ export default function Dashboard({ user, session, apiUrl }) {
       <header className="panel-heading"><div><p className="eyebrow">ÁREA ADMINISTRATIVA</p><h1>{selected?.[1] || 'Página não encontrada'}</h1><p className="description">Olá, {user.name}. Vamos cuidar do seu espaço.</p></div><button className="secondary" onClick={() => session.logout()}>Sair</button></header>
       {page === 'visao-geral' && <Overview session={session} apiUrl={apiUrl} />}
       {page === 'alunos' && <Management key="students" session={session} mode="students" />}
+      {page === 'planos' && <Management key="plans" session={session} mode="plans" />}
+      {page === 'matriculas' && <Management key="enrollments" session={session} mode="enrollments" />}
+      {page === 'treinos' && <TrainingAdminPanel session={session} />}
       {page === 'financeiro' && <><Management key="finance" session={session} mode="finance" /><NotificationsPanel session={session} /></>}
       {page === 'frequencia' && <AttendancePanel session={session} />}
       {page === 'acompanhamento' && <FollowupsPanel session={session} userId={user.id} />}
