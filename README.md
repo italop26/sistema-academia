@@ -208,3 +208,14 @@ O Compose é destinado a desenvolvimento local e usa Vite para servir o frontend
 - O administrador tem áreas separadas para planos comerciais, matrículas, catálogo/jornadas e financeiro. O aluno vê cada matrícula, a jornada ativa e os exercícios em blocos separados, e registra a conclusão dos treinos. A equipe consulta o histórico na matrícula.
 - A migração `20261201_01` foi aplicada depois de uma cópia de segurança SQLite no volume persistente (`academia-pre-training-20261201.db`). O banco ficou na revisão `20261201_01`; contagens atuais de aluno/plano/matrícula/usuários: 1/1/1/2.
 - Referências para os exemplos de movimentos: [ACSM — recomendações de treinamento resistido](https://acsm.org/resistance-training-guidelines-update-2026/), [guia de atividade física dos EUA — movimentos com peso corporal](https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf), [NHS — Pilates para iniciantes](https://www.nhs.uk/live-well/exercise/pilates-and-yoga/pilates-for-beginners/) e [NHS — exercícios de força](https://www.nhs.uk/live-well/exercise/strength-exercises/). As referências informam exemplos gerais; a prescrição e adaptação cabem à equipe da academia.
+
+## Registro de análise — 04/12/2026
+
+- A avaliação visual do portal do aluno está positiva. O usuário relata que matrículas e outras funcionalidades parecem funcionar, mas ainda não realizou testes suficientes para considerar os fluxos validados. Não anunciar o sistema como pronto ou como desenvolvimento finalizado antes de testar as funcionalidades pendentes.
+- **Prioridade urgente — renovação da sessão:** quando o access token expira e a sessão é renovada, a interface mostra a tela de login por cerca de um segundo. Corrigir essa transição para manter o aluno na área autenticada sem o flash indevido de login.
+- **Organização do portal:** reunir e hierarquizar melhor as informações que o aluno precisa em uma página, incluindo matrícula, frequência, mensagens da equipe, objetivos e progresso. A tela atual ainda não está organizada como desejado.
+- **Treino do dia:** mostrar claramente os exercícios previstos para o dia, com séries e repetições do aluno.
+- **Jornadas e iniciantes:** melhorar a criação e a visualização das jornadas. Considerar uma pesquisa ou etapa guiada para iniciantes, apresentando opções de jornada antes da escolha. Antes de ampliar essa parte, discutir com o usuário as regras de negócio que possam afetar matrículas e a relação entre matrícula e jornada.
+- **Dependências e validação:** esclarecer primeiro o envio/registro do pagamento e a emissão financeira. Testar também as demais funcionalidades ainda não verificadas antes de declarar o sistema pronto.
+- **Próxima frente prevista:** avançar em breve para o financeiro, a emissão e as funcionalidades administrativas dessa área.
+- Este registro contém análise e prioridades de produto; não representa implementação nem validação técnica dessas melhorias.
